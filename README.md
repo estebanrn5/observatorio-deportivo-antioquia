@@ -37,7 +37,7 @@ HTML y CSS a mano, JavaScript sin frameworks y Chart.js para las gráficas. Las 
 
 ## Créditos
 
-Hecho por Esteban R.
+Hecho por Esteban Rodriguez.
 
 - LinkedIn: <https://www.linkedin.com/in/erodriguezicg/>
 - Correo: <erodriguez.icg@gmail.com>
