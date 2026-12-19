@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatorio Deportivo · Antioquia 2021–2025</title>
+<meta name="description" content="Dashboard de datos abiertos sobre la participación en los Juegos Deportivos Institucionales Departamentales de Antioquia (2021–2025).">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="color-scheme" content="light">
+<meta property="og:title" content="Observatorio Deportivo · Antioquia 2021–2025">
+<meta property="og:description" content="Dashboard interactivo sobre la participación en los Juegos Deportivos Institucionales Departamentales de Antioquia. Datos abiertos de Indeportes Antioquia.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 44V24h6v20zm11 0V18h6v26zm11 0V30h6v14z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --border:rgba(15,23,42,.08);
+    --border-strong:rgba(15,23,42,.16);
+    --text:#0f172a;
+    --muted:#5b6779;
+    --muted-2:#68738a;
+    --violet:#6d5efc;
+    --cyan:#0891b2;
+    --emerald:#059669;
+    --pink:#db2777;
+    --gold:#d97706;
+    --radius:20px;
+    --shadow:0 22px 55px -34px rgba(15,23,42,.30);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body::selection{background:rgba(109,94,252,.22)}
+  a{color:inherit}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:6px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:rgba(15,23,42,.16);border-radius:999px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- Fondo ---------- */
+  .bg-orbs{
+    position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(720px 520px at 12% -8%, rgba(109,94,252,.14), transparent 65%),
+      radial-gradient(620px 440px at 92% -2%, rgba(6,182,212,.11), transparent 65%),
+      radial-gradient(900px 640px at 52% 112%, rgba(5,150,105,.09), transparent 65%);
+  }
+  .bg-orbs::after{
+    content:'';position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(15,23,42,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,23,42,.035) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse at 50% 0%, #000 15%, transparent 72%);
+    mask-image:radial-gradient(ellipse at 50% 0%, #000 15%, transparent 72%);
+  }
+
+  .container{width:100%;max-width:1440px;margin:0 auto;padding:0 28px}
+
+  /* ---------- Header ---------- */
+  .site-header{
+    position:sticky;top:0;z-index:60;
+    background:rgba(255,255,255,.78);
+    -webkit-backdrop-filter:blur(18px);
+    backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;height:70px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-width:0}
+  .brand-mark{
+    width:40px;height:40px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#7c6cff,#06b6d4);
+    color:#ffffff;
+    box-shadow:0 10px 24px -10px rgba(109,94,252,.65);
+  }
+  .brand-mark svg{width:21px;height:21px}
+  .brand-text{display:flex;flex-direction:column;line-height:1.18;min-width:0}
+  .brand-text strong{font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+  .brand-text small{font-size:11px;color:var(--muted);white-space:nowrap}
+  .header-right{display:flex;align-items:center;gap:14px}
+  .live{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11.5px;font-weight:600;color:#047857;
+    background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.22);
+    padding:7px 12px;border-radius:999px;white-space:nowrap;
+  }
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.55);animation:pulse 2.2s infinite}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}
+    70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}
+    100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}
+  }
+  .source-link{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:none;
+    padding:8px 11px;border-radius:9px;border:1px solid var(--border);
+    transition:color .2s,border-color .2s,background .2s;
+  }
+  .source-link:hover{color:var(--text);border-color:var(--border-strong);background:#ffffff}
+  .source-link svg{width:13px;height:13px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:48px;
+    padding:64px 0 40px;
+  }
+  .hero-copy{max-width:760px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;margin:0;
+    font-size:10.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#5b6779;
+  }
+  .eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px rgba(8,145,178,.55);flex-shrink:0}
+  .hero h1{
+    font-family:'Space Grotesk','Plus Jakarta Sans',sans-serif;
+    font-size:clamp(2.35rem,4.5vw,4rem);
+    line-height:1.02;letter-spacing:-.045em;font-weight:700;
+    margin:16px 0 20px;
+  }
+  .grad{
+    background:linear-gradient(100deg,#6d5efc 0%,#0891b2 52%,#059669 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-sub{max-width:640px;margin:0;font-size:15.5px;line-height:1.68;color:var(--muted)}
+  .hero-panel{
+    flex-shrink:0;width:286px;padding:22px 24px 20px;border-radius:18px;
+    background:linear-gradient(150deg,rgba(109,94,252,.09),rgba(6,182,212,.05));
+    border:1px solid rgba(109,94,252,.20);
+    box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .hero-panel::before{
+    content:'';position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(109,94,252,.45),transparent);
+  }
+  .hero-panel-label{display:block;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#5b6779}
+  .hero-panel-value{
+    font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;letter-spacing:-.035em;
+    margin:10px 0 2px;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .hero-panel-sub{margin:0;font-size:11.5px;color:var(--muted)}
+  .hero-panel-foot{
+    display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:13px;
+    border-top:1px solid rgba(15,23,42,.09);font-size:10.5px;color:var(--muted);
+  }
+  .hero-panel-foot strong{color:#1e293b;font-size:12px;font-weight:700}
+  .hero-panel-foot .sep{width:1px;height:16px;background:rgba(15,23,42,.12)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+    padding:15px 18px;margin-bottom:20px;border-radius:16px;
+    background:rgba(255,255,255,.86);
+    border:1px solid var(--border);
+    box-shadow:0 18px 45px -34px rgba(15,23,42,.35);
+  }
+  .filter-group{display:flex;align-items:center;gap:11px;min-width:0}
+  .filter-label{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);white-space:nowrap}
+  .pills{
+    display:flex;gap:3px;padding:4px;border-radius:11px;
+    background:#f1f4fa;border:1px solid var(--border);
+  }
+  .pill{
+    border:0;background:transparent;color:var(--muted);cursor:pointer;
+    font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:8px;
+    transition:color .18s,background .18s,box-shadow .18s;white-space:nowrap;
+  }
+  .pill:hover{color:var(--text);background:rgba(15,23,42,.05)}
+  .pill.is-active{
+    color:#ffffff;
+    background:linear-gradient(135deg,#6d5efc,#5b4bdb);
+    box-shadow:0 5px 16px -7px rgba(109,94,252,.85);
+  }
+  .filter-sep{width:1px;height:26px;background:var(--border);flex-shrink:0}
+  .toolbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .ghost-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--border);background:#ffffff;color:var(--muted);
+    font-size:11px;font-weight:600;padding:8px 11px;border-radius:9px;
+    cursor:pointer;text-decoration:none;transition:color .2s,border-color .2s,background .2s;
+  }
+  .ghost-btn:hover{color:var(--text);border-color:var(--border-strong);background:#f8fafc}
+  .ghost-btn[hidden]{display:none}
+  .ghost-btn svg{width:13px;height:13px}
+
+  /* ---------- Avisos ---------- */
+  .error-banner{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 16px;margin-bottom:16px;border-radius:12px;
+    background:#fff1f2;border:1px solid #fecdd3;
+    color:#9f1239;font-size:12.5px;line-height:1.5;
+  }
+  .error-banner[hidden]{display:none}
+  .error-banner button{
+    margin-left:auto;flex-shrink:0;border:1px solid #fda4af;
+    background:#ffe4e6;color:#9f1239;font-size:11px;font-weight:600;
+    padding:7px 11px;border-radius:8px;cursor:pointer;
+  }
+  .error-banner button:hover{background:#fecdd3}
+  .empty-note{
+    padding:11px 15px;margin-bottom:16px;border-radius:11px;font-size:12px;
+    color:#92400e;background:#fffbeb;border:1px solid #fde68a;
+  }
+  .empty-note[hidden]{display:none}
+  .noscript{
+    margin:0 0 16px;padding:12px 16px;border-radius:11px;font-size:12.5px;
+    color:#92400e;background:#fffbeb;border:1px solid #fde68a;
+  }
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+
+  /* ---------- KPIs ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px}
+  .kpi{
+    position:relative;overflow:hidden;padding:17px 17px 15px;border-radius:16px;
+    background:#ffffff;
+    border:1px solid var(--border);
+    box-shadow:0 18px 44px -32px rgba(15,23,42,.28);
+  }
+  .kpi::before{
+    content:'';position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(15,23,42,.09),transparent);
+  }
+  .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}
+  .kpi-icon{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    color:var(--tint);
+    background:color-mix(in srgb, var(--tint) 13%, transparent);
+    border:1px solid color-mix(in srgb, var(--tint) 25%, transparent);
+  }
+  .kpi-icon svg{width:16px;height:16px}
+  .kpi-trend{
+    font-size:9.5px;font-weight:600;color:var(--muted-2);
+    background:#f4f6fa;border:1px solid var(--border);
+    padding:4px 7px;border-radius:999px;white-space:nowrap;
+  }
+  .kpi-value{
+    margin:0;line-height:1;font-family:'Space Grotesk',sans-serif;
+    font-size:27px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;
+  }
+  .kpi-label{margin:8px 0 2px;font-size:12px;font-weight:600}
+  .kpi-meta{margin:0;font-size:10px;color:var(--muted-2)}
+
+  /* ---------- Tarjetas y grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .span-8{grid-column:span 8}
+  .span-7{grid-column:span 7}
+  .span-5{grid-column:span 5}
+  .span-4{grid-column:span 4}
+  .span-12{grid-column:span 12}
+  .chart-card{
+    display:flex;flex-direction:column;min-width:0;
+    padding:20px 20px 15px;border-radius:var(--radius);
+    background:#ffffff;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    transition:border-color .25s;
+  }
+  .chart-card:hover{border-color:var(--border-strong)}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .card-kicker{margin:0 0 5px;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2)}
+  .card-head h2{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.015em}
+  .card-badge{
+    flex-shrink:0;font-size:10px;font-weight:600;color:var(--muted);
+    background:#f4f6fa;border:1px solid var(--border);
+    padding:5px 8px;border-radius:7px;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .chart-box{position:relative;flex:1 1 auto;min-height:170px;width:100%}
+  .h-190{height:190px}
+  .h-300{height:300px}
+  .h-330{height:330px}
+  .h-400{height:400px}
+
+  /* ---------- Género ---------- */
+  .gender-legend{display:grid;gap:8px;margin-top:10px}
+  .legend-row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--muted)}
+  .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .legend-row strong{margin-left:auto;color:var(--text);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .legend-row em{width:46px;text-align:right;font-style:normal;font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+  .type-split{margin-top:15px;padding-top:14px;border-top:1px solid var(--border)}
+  .split-head{display:flex;justify-content:space-between;margin-bottom:7px;font-size:10px;font-weight:600;color:var(--muted-2)}
+  .split-bar{display:flex;gap:2px;height:7px;border-radius:999px;overflow:hidden;background:rgba(15,23,42,.07)}
+  .split-bar span{height:100%;border-radius:999px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+  .split-foot{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* ---------- Población diferencial ---------- */
+  .diff-list{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:6px 2px 2px;flex:1}
+  .diff-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .diff-name{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:#344054}
+  .diff-name i{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+  .diff-value{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .diff-value em{margin-left:5px;font-style:normal;font-size:10px;font-weight:500;color:var(--muted-2)}
+  .diff-track{height:6px;border-radius:999px;overflow:hidden;background:rgba(15,23,42,.07)}
+  .diff-fill{height:100%;border-radius:999px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+  .card-note{margin:12px 0 0;font-size:10px;line-height:1.55;color:var(--muted-2)}
+
+  /* ---------- Tabla ---------- */
+  .table-wrap{margin-top:4px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{
+    padding:8px 10px;text-align:left;font-size:9.5px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);
+    border-bottom:1px solid var(--border);white-space:nowrap;
+  }
+  td{padding:9px 10px;border-bottom:1px solid rgba(15,23,42,.06);vertical-align:middle}
+  tbody tr{transition:background .2s}
+  tbody tr:hover{background:#f8fafc}
+  tbody tr:last-child td{border-bottom:0}
+  .rank{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;
+    font-size:10.5px;font-weight:700;color:var(--muted);
+    background:#eef2f8;font-variant-numeric:tabular-nums;
+  }
+  .rank-1{color:#1a1205;background:linear-gradient(135deg,#fde68a,#f59e0b)}
+  .rank-2{color:#121722;background:linear-gradient(135deg,#e2e8f0,#94a3b8)}
+  .rank-3{color:#1c1008;background:linear-gradient(135deg,#fdba74,#c2703a)}
+  .mun-name{font-weight:600;color:#1e293b;white-space:nowrap}
+  .subregion-pill{
+    display:inline-block;font-size:10px;color:var(--muted);
+    background:#f4f6fa;border:1px solid var(--border);
+    padding:3px 7px;border-radius:999px;white-space:nowrap;
+  }
+  .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  th.num{text-align:right}
+  .share-cell{width:30%;min-width:190px}
+  .share{
+    display:inline-block;vertical-align:middle;width:calc(100% - 58px);height:6px;
+    margin-right:10px;border-radius:999px;overflow:hidden;background:rgba(15,23,42,.08);
+  }
+  .share span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6d5efc,#06b6d4)}
+  .share-cell em{font-style:normal;font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr);gap:40px;
+    margin-top:32px;padding:34px 0 46px;border-top:1px solid var(--border);
+    font-size:11.5px;line-height:1.75;color:var(--muted);
+  }
+  .site-footer strong{color:#344054;font-weight:700}
+  .site-footer p{margin:0}
+  .site-footer a{color:#475467;text-decoration:none;border-bottom:1px dotted rgba(15,23,42,.22)}
+  .site-footer a:hover{color:#0f172a;border-bottom-color:rgba(15,23,42,.5)}
+  .footer-right{text-align:right;min-width:0}
+  .footer-credit{min-width:0}
+  .footer-credit-label{
+    display:block;margin-bottom:8px;font-size:9.5px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);
+  }
+  .footer-credit-links{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
+  .footer-credit-links a{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:6px 10px;border:1px solid var(--border);border-radius:8px;
+    background:rgba(255,255,255,.72);color:#475467;
+    font-size:11px;font-weight:600;line-height:1.35;border-bottom:1px solid var(--border);
+    transition:color .2s,border-color .2s,background .2s;
+  }
+  .footer-credit-links a:hover{color:#0f172a;border-color:var(--border-strong);background:#ffffff}
+  .footer-credit-links svg{width:13px;height:13px;flex-shrink:0;color:var(--muted-2)}
+
+  /* ---------- Loading ---------- */
+  .loadbar{position:fixed;inset:0 0 auto;height:2px;z-index:100;overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}
+  .is-loading .loadbar{opacity:1}
+  .loadbar span{
+    display:block;height:100%;width:40%;
+    background:linear-gradient(90deg,transparent,#6d5efc,#06b6d4,transparent);
+    animation:loadslide 1.15s linear infinite;
+  }
+  @keyframes loadslide{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+  .chart-box,.kpi-value,.gender-legend,.diff-list,.table-wrap{transition:opacity .25s}
+  .is-loading .chart-box,
+  .is-loading .kpi-value,
+  .is-loading .gender-legend,
+  .is-loading .diff-list,
+  .is-loading .table-wrap{opacity:.35}
+
+  /* ---------- Animación de entrada ---------- */
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hero,.toolbar,.kpi-grid,.grid,.site-footer{animation:rise .65s cubic-bezier(.22,1,.36,1) both}
+  .toolbar{animation-delay:.05s}
+  .kpi-grid{animation-delay:.1s}
+  .grid{animation-delay:.16s}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1240px){
+    .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:1100px){
+    .span-8,.span-7,.span-5,.span-4{grid-column:span 12}
+    .hero{flex-direction:column;align-items:flex-start;gap:30px;padding-top:50px}
+    .hero-panel{width:100%;max-width:380px}
+    .hero-copy{max-width:none}
+    .gender-legend,.type-split{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+  }
+  @media (max-width:1000px){
+    .site-footer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .footer-right{grid-column:1 / -1;text-align:left}
+  }
+  @media (max-width:860px){
+    .source-link{display:none}
+    .toolbar{gap:14px}
+    .filter-group{width:100%;justify-content:space-between}
+    .filter-sep{display:none}
+    .toolbar-actions{width:100%;margin-left:0;justify-content:flex-end}
+    .pills{flex-wrap:wrap}
+    .site-footer{grid-template-columns:1fr;gap:18px}
+    .footer-right{text-align:left}
+  }
+  @media (max-width:640px){
+    .container{padding:0 16px}
+    .header-inner{height:62px}
+    .brand-text strong{font-size:13px}
+    .brand-text small{font-size:10px}
+    .live{padding:6px 10px;font-size:10.5px}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .kpi{padding:14px 14px 13px}
+    .kpi-value{font-size:23px}
+    .chart-card{padding:16px 14px 11px}
+    .hide-sm{display:none}
+    .hero{padding:38px 0 28px}
+    .hero h1{font-size:2.25rem}
+    .hero-sub{font-size:14px}
+    .filter-group{flex-direction:column;align-items:flex-start;gap:7px}
+    .pills{width:100%}
+    .pill{flex:1;text-align:center;padding:7px 6px}
+    .toolbar-actions{justify-content:stretch}
+    .toolbar-actions .ghost-btn{flex:1;justify-content:center}
+    .h-400{height:340px}
+    .h-330{height:300px}
+    .h-300{height:260px}
+  }
+  @media (max-width:420px){
+    .brand-text small{display:none}
+  }
+  @media (max-width:360px){
+    .kpi-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"></div>
+<div class="loadbar" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="./" aria-label="Observatorio Deportivo de Antioquia">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Observatorio Deportivo</strong>
+        <small>Antioquia · Indeportes</small>
+      </span>
+    </a>
+    <div class="header-right">
+      <span class="live"><span class="live-dot" aria-hidden="true"></span>Datos en vivo</span>
+      <a class="source-link" href="https://www.datos.gov.co/d/jk65-uiuu" target="_blank" rel="noopener">
+        Fuente: datos.gov.co
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <noscript><div class="noscript">Este tablero necesita JavaScript habilitado para consultar los datos y renderizar los gráficos.</div></noscript>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Juegos Deportivos Institucionales Departamentales</p>
+      <h1>El deporte de Antioquia,<br><span class="grad">en datos abiertos</span></h1>
+      <p class="hero-sub">
+        Explora la participación de deportistas entre 2021 y 2025 por disciplina, subregión,
+        género y población diferencial. Un tablero interactivo construido con los datos
+        abiertos del Instituto Departamental de Deportes de Antioquia.
+      </p>
+    </div>
+    <aside class="hero-panel" aria-label="Resumen del conjunto de datos">
+      <span class="hero-panel-label">Periodo analizado · 2021—2025</span>
+      <div class="hero-panel-value" id="heroTotal">—</div>
+      <p class="hero-panel-sub">participaciones registradas</p>
+      <div class="hero-panel-foot">
+        <span><strong id="heroMunis">—</strong> municipios</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span><strong id="heroDeportes">—</strong> disciplinas</span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="toolbar" aria-label="Filtros del tablero">
+    <div class="filter-group">
+      <span class="filter-label" id="labelYear">Año</span>
+      <div class="pills" role="group" aria-labelledby="labelYear" data-key="year">
+        <button type="button" class="pill is-active" data-value="">Todos</button>
+        <button type="button" class="pill" data-value="2021">2021</button>
+        <button type="button" class="pill" data-value="2022">2022</button>
+        <button type="button" class="pill" data-value="2023">2023</button>
+        <button type="button" class="pill" data-value="2024">2024</button>
+        <button type="button" class="pill" data-value="2025">2025</button>
+      </div>
+    </div>
+    <span class="filter-sep" aria-hidden="true"></span>
+    <div class="filter-group">
+      <span class="filter-label" id="labelEtapa">Etapa</span>
+      <div class="pills" role="group" aria-labelledby="labelEtapa" data-key="etapa">
+        <button type="button" class="pill is-active" data-value="">Todas</button>
+        <button type="button" class="pill" data-value="Subregional">Subregional</button>
+        <button type="button" class="pill" data-value="Final">Final</button>
+      </div>
+    </div>
+    <span class="filter-sep" aria-hidden="true"></span>
+    <div class="filter-group">
+      <span class="filter-label" id="labelGenero">Género</span>
+      <div class="pills" role="group" aria-labelledby="labelGenero" data-key="genero">
+        <button type="button" class="pill is-active" data-value="">Todos</button>
+        <button type="button" class="pill" data-value="Hombre">Hombres</button>
+        <button type="button" class="pill" data-value="Mujer">Mujeres</button>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="ghost-btn" id="resetFilters" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Limpiar
+      </button>
+      <a class="ghost-btn" id="downloadCsv" href="https://www.datos.gov.co/resource/jk65-uiuu.csv" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        Descargar CSV
+      </a>
+    </div>
+  </section>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <span id="errorText">No fue posible consultar la API de datos abiertos.</span>
+    <button type="button" id="retryBtn">Reintentar</button>
+  </div>
+  <div class="empty-note" id="emptyNote" hidden>No hay registros para la combinación de filtros seleccionada.</div>
+
+  <section class="kpi-grid" aria-label="Indicadores principales">
+    <article class="kpi" style="--tint:#6d5efc">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="kpi-trend">2021–2025</span>
+      </div>
+      <p class="kpi-value" data-kpi="total">—</p>
+      <p class="kpi-label">Participaciones</p>
+      <p class="kpi-meta">Registros en el periodo</p>
+    </article>
+
+    <article class="kpi" style="--tint:#0891b2">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+        </span>
+        <span class="kpi-trend">IDs únicos</span>
+      </div>
+      <p class="kpi-value" data-kpi="unique">—</p>
+      <p class="kpi-label">Deportistas únicos</p>
+      <p class="kpi-meta">Sin duplicar identificaciones</p>
+    </article>
+
+    <article class="kpi" style="--tint:#059669">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <span class="kpi-trend">Cobertura</span>
+      </div>
+      <p class="kpi-value" data-kpi="municipios">—</p>
+      <p class="kpi-label">Municipios</p>
+      <p class="kpi-meta">Territorios participantes</p>
+    </article>
+
+    <article class="kpi" style="--tint:#d97706">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </span>
+        <span class="kpi-trend">Disciplinas</span>
+      </div>
+      <p class="kpi-value" data-kpi="deportes">—</p>
+      <p class="kpi-label">Deportes</p>
+      <p class="kpi-meta">Disciplinas con participación</p>
+    </article>
+
+    <article class="kpi" style="--tint:#db2777">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M12 13v8"/><path d="M9 18h6"/></svg>
+        </span>
+        <span class="kpi-trend">Género</span>
+      </div>
+      <p class="kpi-value" data-kpi="mujeres">—</p>
+      <p class="kpi-label">Mujeres</p>
+      <p class="kpi-meta" id="mujeresMeta">— del total</p>
+    </article>
+
+    <article class="kpi" style="--tint:#e11d48">
+      <div class="kpi-top">
+        <span class="kpi-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </span>
+        <span class="kpi-trend">Etapa</span>
+      </div>
+      <p class="kpi-value" data-kpi="final">—</p>
+      <p class="kpi-label">Final departamental</p>
+      <p class="kpi-meta" id="finalMeta">— del total</p>
+    </article>
+  </section>
+
+  <section class="grid" aria-label="Visualizaciones">
+    <article class="chart-card span-8">
+      <header class="card-head">
+        <div>
+          <p class="card-kicker">Tendencia histórica</p>
+          <h2>Participaciones por año</h2>
+        </div>
+        <span class="card-badge" id="evolutionTotal">—</span>
+      </header>
+      <div class="chart-box h-300"><canvas id="chartEvolucion" aria-label="Evolución de participaciones por año" role="img"></canvas></div>
+    </article>
+
+    <article class="chart-card span-4">
+      <header class="card-head">
+        <div>
+          <p class="card-kicker">Composición</p>
+          <h2>Participación por género</h2>
+        </div>
+      </header>
+      <div class="chart-box h-190"><canvas id="chartGenero" aria-label="Distribución por género" role="img"></canvas></div>
+      <div class="gender-legend">
+        <div class="legend-row"><span class="legend-dot" style="background:#3b82f6"></span><span>Hombres</span><strong id="hombresCount">—</strong><em id="hombresPct">—</em></div>
+        <div class="legend-row"><span class="legend-dot" style="background:#ec4899"></span><span>Mujeres</span><strong id="mujeresCount">—</strong><em id="mujeresPct">—</em></div>
+      </div>
+      <div class="type-split">
+        <div class="split-head"><span>Individual</span><span>Conjunto</span></div>
+        <div class="split-bar"><span id="individualBar" style="width:50%;background:#6d5efc"></span><span id="conjuntoBar" style="width:50%;background:#06b6d4"></span></div>
+        <div class="split-foot"><span id="individualCount">—</span><span id="conjuntoCount">—</span></div>
+      </div>
+    </article>
+
+    <article class="chart-card span-7">
+      <header class="card-head">
+        <div>
+          <p class="card-kicker">Ranking</p>
+          <h2>Disciplinas con más participaciones</h2>
+        </div>
+        <span class="card-badge">Top 12</span>
+      </header>
+      <div class="chart-box h-400"><canvas id="chartDeportes" aria-label="Disciplinas con más participaciones" role="img"></canvas></div>
+    </article>
+
+    <article class="chart-card span-5">
+      <header class="card-head">
+        <div>
+          <p class="card-kicker">Territorio</p>
+          <h2>Participaciones por subregión</h2>
+        </div>
+        <span class="card-badge">11 subregiones</span>
+      </header>
+      <div class="chart-box h-400"><canvas id="chartSubregiones" aria-label="Participaciones por subregión" role="img"></canvas></div>
+    </article>
+
+    <article class="chart-card span-5">
+      <header class="card-head">
+        <div>
+          <p class="card-kicker">Demografía</p>
+          <h2>Distribución por rango de edad</h2>
+        </div>
+        <span class="card-badge">Años cumplidos</span>
+      </header>
+      <div class="chart-box h-330"><canvas id="chartEdades" aria-label="Distribución por rango de edad" role="img"></canvas></div>
+    </article>
+
+    <article class="chart-card span-7">
+      <header class="card-head">
+        <div>
+          <p class="card-kicker">Enfoque diferencial</p>
+          <h2>Poblaciones priorizadas</h2>
+        </div>
+        <span class="card-badge">7 grupos</span>
+      </header>
+      <div class="diff-list" id="diffList"></div>
+      <p class="card-note">Registros marcados como «Sí» y su peso sobre el total filtrado. Las categorías «No registra» no se suman. Barras en escala relativa al grupo con mayor participación.</p>
+    </article>
+
+    <article class="chart-card span-12">
+      <header class="card-head">
+        <div>
+          <p class="card-kicker">Territorio</p>
+          <h2>Municipios con más participaciones</h2>
+        </div>
+        <span class="card-badge">Top 10</span>
+      </header>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Municipios con más participaciones en los Juegos Deportivos Institucionales Departamentales de Antioquia</caption>
+          <thead>
+            <tr>
+              <th style="width:44px">#</th>
+              <th>Municipio</th>
+              <th class="hide-sm">Subregión</th>
+              <th class="num">Participaciones</th>
+              <th class="share-cell hide-sm">% del total</th>
+            </tr>
+          </thead>
+          <tbody id="municipiosBody">
+            <tr><td colspan="5" style="color:var(--muted-2)">Cargando datos…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</main>
+
+<div class="container">
+  <footer class="site-footer">
+    <div>
+      <p><strong>Observatorio Deportivo de Antioquia</strong> · Tablero de datos abiertos</p>
+      <p>
+        Fuente: <a href="https://www.datos.gov.co/d/jk65-uiuu" target="_blank" rel="noopener">Histórico de participaciones en Juegos Deportivos Institucionales Departamentales</a>
+        — Instituto Departamental de Deportes de Antioquia. Publicado en datos.gov.co (jk65-uiuu).
+      </p>
+    </div>
+    <div class="footer-credit">
+      <span class="footer-credit-label">Créditos y contacto</span>
+      <div class="footer-credit-links">
+        <a href="https://www.linkedin.com/in/erodriguezicg/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+        <a href="mailto:erodriguez.icg@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          erodriguez.icg@gmail.com
+        </a>
+      </div>
+    </div>
+    <div class="footer-right">
+      <p>Consultado en vivo vía API Socrata · <span id="lastUpdate">—</span></p>
+      <p>Hecho con datos abiertos de Colombia 🇨🇴</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const API = 'https://www.datos.gov.co/resource/jk65-uiuu.json';
+  const CSV = 'https://www.datos.gov.co/resource/jk65-uiuu.csv';
+  const YEARS = ['2021', '2022', '2023', '2024', '2025'];
+  const ETAPAS = ['Subregional', 'Final'];
+  const GENEROS = ['Hombre', 'Mujer'];
+
+  const DIFF = [
+    { key: 'campesina', label: 'Campesina', flag: 'poblaci_n_campesina', color: '#059669' },
+    { key: 'desplazamiento', label: 'Desplazamiento', flag: 'poblaci_n_en_situaci_n_de', color: '#d97706' },
+    { key: 'discapacidad', label: 'Discapacidad', flag: 'poblaci_n_con_discapacidad', color: '#0891b2' },
+    { key: 'reincorporacion', label: 'Reincorporación', flag: 'poblaci_n_en_proceso_de', color: '#7c3aed' },
+    { key: 'migrante', label: 'Migrante', flag: 'poblaci_n_migrante', color: '#2563eb' },
+    { key: 'victima', label: 'Víctima del conflicto', flag: 'poblaci_n_v_ctima', color: '#e11d48' },
+    { key: 'lgtbi', label: 'LGTBI', flag: 'poblaci_n_lgtbi', color: '#db2777' }
+  ];
+
+  const PALETTE = ['#6d5efc', '#0891b2', '#059669', '#d97706', '#db2777', '#2563eb', '#e11d48', '#65a30d', '#9333ea', '#0d9488', '#ea580c', '#0284c7'];
+
+  const nf = new Intl.NumberFormat('es-CO');
+  const nf1 = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const compact = new Intl.NumberFormat('es-CO', { notation: 'compact', maximumFractionDigits: 1 });
+
+  const fmt = n => nf.format(Math.round(Number(n) || 0));
+  const pct = (a, b) => Number(b) > 0 ? nf1.format((Number(a) / Number(b)) * 100) + '%' : '0%';
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  const state = { year: '', etapa: '', genero: '' };
+  const charts = {};
+  const cache = new Map();
+  let reqToken = 0;
+
+  const TOOLTIP = {
+    backgroundColor: 'rgba(9,13,24,.97)',
+    borderColor: 'rgba(255,255,255,.13)',
+    borderWidth: 1,
+    titleColor: '#f5f7ff',
+    bodyColor: '#c6cede',
+    padding: 12,
+    cornerRadius: 10,
+    displayColors: false,
+    titleFont: { weight: '700', size: 12 },
+    bodyFont: { weight: '500', size: 11.5 }
+  };
+
+  if (window.Chart) {
+    Chart.defaults.color = '#5b6779';
+    Chart.defaults.font.family = "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif";
+    Chart.defaults.font.size = 11.5;
+    Chart.defaults.borderColor = 'rgba(15,23,42,.07)';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Chart.defaults.animation = false;
+    }
+  }
+
+  const centerTextPlugin = {
+    id: 'centerText',
+    afterDraw(chart, args, options) {
+      if (!options || !options.value) return;
+      const area = chart.chartArea;
+      if (!area) return;
+      const ctx = chart.ctx;
+      const x = (area.left + area.right) / 2;
+      const y = (area.top + area.bottom) / 2;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 26px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(options.value, x, y - 7);
+      ctx.fillStyle = '#68738a';
+      ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(String(options.label || '').toUpperCase(), x, y + 15);
+      ctx.restore();
+    }
+  };
+
+  function hexA(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + alpha + ')';
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function buildWhere(options) {
+    const opts = options || {};
+    if (opts.noFilters) return '';
+    const parts = [];
+    if (state.year && !opts.ignoreYear) parts.push("a_o='" + state.year + "'");
+    if (state.etapa) parts.push("etapa='" + state.etapa + "'");
+    if (state.genero) parts.push("genero='" + state.genero + "'");
+    if (opts.flag) parts.push(opts.flag + "='Sí'");
+    return parts.join(' AND ');
+  }
+
+  function apiUrl(select, options) {
+    const opts = options || {};
+    const params = new URLSearchParams();
+    params.set('$select', select);
+    if (opts.group) params.set('$group', opts.group);
+    if (opts.order) params.set('$order', opts.order);
+    if (opts.limit) params.set('$limit', String(opts.limit));
+    const where = buildWhere(opts);
+    if (where) params.set('$where', where);
+    return API + '?' + params.toString();
+  }
+
+  function getJSON(url) {
+    if (cache.has(url)) return cache.get(url);
+    const promise = fetch(url, { headers: { Accept: 'application/json' } })
+      .then(response => {
+        if (!response.ok) throw new Error('La API respondió con estado ' + response.status + '.');
+        return response.json();
+      })
+      .catch(error => {
+        cache.delete(url);
+        throw error;
+      });
+    cache.set(url, promise);
+    return promise;
+  }
+
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function animateKpi(key, value) {
+    const el = document.querySelector('[data-kpi="' + key + '"]');
+    if (!el) return;
+    if (el._raf) cancelAnimationFrame(el._raf);
+    const target = Number(value) || 0;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      el.textContent = fmt(target);
+      el.dataset.value = String(target);
+      return;
+    }
+    const from = Number(el.dataset.value) || 0;
+    el.dataset.value = String(target);
+    const start = performance.now();
+    const duration = 750;
+    const tick = now => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt(from + (target - from) * eased);
+      if (t < 1) el._raf = requestAnimationFrame(tick);
+    };
+    el._raf = requestAnimationFrame(tick);
+  }
+
+  function makeChart(id, config) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    if (charts[id]) {
+      charts[id].destroy();
+      delete charts[id];
+    }
+    charts[id] = new Chart(canvas, config);
+  }
+
+  function showError(error) {
+    const banner = $('#errorBanner');
+    const text = $('#errorText');
+    if (text) {
+      const raw = error && error.message ? error.message : '';
+      const message = /failed to fetch|networkerror|load failed/i.test(raw)
+        ? 'No fue posible conectar con la API de datos abiertos.'
+        : (raw || 'No fue posible consultar la API de datos abiertos.');
+      text.textContent = message + ' Revisa tu conexión e inténtalo de nuevo.';
+    }
+    if (banner) banner.hidden = false;
+  }
+
+  function hideError() {
+    const banner = $('#errorBanner');
+    if (banner) banner.hidden = true;
+  }
+
+  function syncURL() {
+    const params = new URLSearchParams();
+    if (state.year) params.set('anio', state.year);
+    if (state.etapa) params.set('etapa', state.etapa);
+    if (state.genero) params.set('genero', state.genero);
+    const qs = params.toString();
+    try {
+      history.replaceState(null, '', qs ? location.pathname + '?' + qs : location.pathname);
+    } catch (e) {
+      /* noop */
+    }
+  }
+
+  function updateResetVisibility() {
+    const btn = $('#resetFilters');
+    if (btn) btn.hidden = !(state.year || state.etapa || state.genero);
+  }
+
+  function updateDownload() {
+    const link = $('#downloadCsv');
+    if (!link) return;
+    const params = new URLSearchParams();
+    const where = buildWhere();
+    if (where) params.set('$where', where);
+    params.set('$order', 'a_o, subregion, municipio');
+    link.href = CSV + '?' + params.toString();
+  }
+
+  function initFilters() {
+    const params = new URLSearchParams(location.search);
+    const year = params.get('anio');
+    const etapa = params.get('etapa');
+    const genero = params.get('genero');
+    if (YEARS.indexOf(year) !== -1) state.year = year;
+    if (ETAPAS.indexOf(etapa) !== -1) state.etapa = etapa;
+    if (GENEROS.indexOf(genero) !== -1) state.genero = genero;
+
+    $$('.pills').forEach(group => {
+      const key = group.dataset.key;
+      group.querySelectorAll('.pill').forEach(btn => {
+        const active = btn.dataset.value === state[key];
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      group.addEventListener('click', event => {
+        const btn = event.target.closest('.pill');
+        if (!btn) return;
+        state[key] = btn.dataset.value;
+        group.querySelectorAll('.pill').forEach(item => {
+          const active = item === btn;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        syncURL();
+        updateResetVisibility();
+        load();
+      });
+    });
+
+    const reset = $('#resetFilters');
+    if (reset) {
+      reset.addEventListener('click', () => {
+        state.year = '';
+        state.etapa = '';
+        state.genero = '';
+        $$('.pills').forEach(group => {
+          group.querySelectorAll('.pill').forEach(btn => {
+            const active = btn.dataset.value === '';
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        });
+        syncURL();
+        updateResetVisibility();
+        load();
+      });
+    }
+
+    const retry = $('#retryBtn');
+    if (retry) {
+      retry.addEventListener('click', () => {
+        cache.clear();
+        load();
+      });
+    }
+
+    updateResetVisibility();
+  }
+
+  function renderHero(overall) {
+    setText('heroTotal', fmt(overall.count));
+    setText('heroMunis', fmt(overall.count_distinct_municipio));
+    setText('heroDeportes', fmt(overall.count_distinct_deporte));
+  }
+
+  function renderKpis(data, total) {
+    const k = data.kpi;
+    const women = Number((data.genero.find(row => row.genero === 'Mujer') || {}).count) || 0;
+    const final = Number((data.etapa.find(row => row.etapa === 'Final') || {}).count) || 0;
+
+    animateKpi('total', total);
+    animateKpi('unique', k.count_distinct_id_deportista);
+    animateKpi('municipios', k.count_distinct_municipio);
+    animateKpi('deportes', k.count_distinct_deporte);
+    animateKpi('mujeres', women);
+    animateKpi('final', final);
+
+    setText('mujeresMeta', pct(women, total) + ' del total');
+    setText('finalMeta', pct(final, total) + ' del total');
+  }
+
+  function renderEvolution(rows) {
+    const data = rows
+      .map(row => ({ year: row.a_o, count: Number(row.count) || 0 }))
+      .sort((a, b) => String(a.year).localeCompare(String(b.year)));
+
+    const labels = data.map(row => row.year);
+    const values = data.map(row => row.count);
+    const selected = state.year;
+    const canvas = document.getElementById('chartEvolucion');
+    if (!canvas) return;
+    const gradient = canvas.getContext('2d').createLinearGradient(0, 0, 0, 320);
+    gradient.addColorStop(0, 'rgba(109,94,252,.28)');
+    gradient.addColorStop(.62, 'rgba(109,94,252,.07)');
+    gradient.addColorStop(1, 'rgba(109,94,252,0)');
+
+    makeChart('chartEvolucion', {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Participaciones',
+          data: values,
+          borderColor: '#6d5efc',
+          backgroundColor: gradient,
+          borderWidth: 2.5,
+          fill: true,
+          tension: .38,
+          pointRadius: labels.map(year => year === selected ? 7 : 4),
+          pointHoverRadius: 8,
+          pointBackgroundColor: labels.map(year => year === selected ? '#6d5efc' : '#ffffff'),
+          pointBorderColor: '#6d5efc',
+          pointBorderWidth: 2.5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, TOOLTIP, {
+            callbacks: {
+              label: context => ' ' + fmt(context.parsed.y) + ' participaciones'
+            }
+          })
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#5b6779', font: { weight: '600', size: 12 } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(15,23,42,.06)' },
+            border: { display: false },
+            ticks: { color: '#667085', maxTicksLimit: 5, callback: value => compact.format(value) }
+          }
+        }
+      }
+    });
+
+    setText('evolutionTotal', fmt(values.reduce((sum, value) => sum + value, 0)) + ' histórico');
+  }
+
+  function renderGender(rows, tipoRows, total) {
+    const men = Number((rows.find(row => row.genero === 'Hombre') || {}).count) || 0;
+    const women = Number((rows.find(row => row.genero === 'Mujer') || {}).count) || 0;
+    const sum = men + women || 1;
+
+    makeChart('chartGenero', {
+      type: 'doughnut',
+      data: {
+        labels: ['Hombres', 'Mujeres'],
+        datasets: [{
+          data: [men, women],
+          backgroundColor: ['#3b82f6', '#ec4899'],
+          borderColor: '#ffffff',
+          borderWidth: 4,
+          hoverOffset: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '74%',
+        plugins: {
+          legend: { display: false },
+          centerText: { value: fmt(total), label: 'participaciones' },
+          tooltip: Object.assign({}, TOOLTIP, {
+            callbacks: {
+              label: context => ' ' + fmt(context.raw) + ' · ' + pct(context.raw, sum)
+            }
+          })
+        }
+      },
+      plugins: [centerTextPlugin]
+    });
+
+    setText('hombresCount', fmt(men));
+    setText('mujeresCount', fmt(women));
+    setText('hombresPct', pct(men, total));
+    setText('mujeresPct', pct(women, total));
+
+    const individual = Number((tipoRows.find(row => row.tipo_deporte === 'Individual') || {}).count) || 0;
+    const conjunto = Number((tipoRows.find(row => row.tipo_deporte === 'Conjunto') || {}).count) || 0;
+    const tsum = individual + conjunto || 1;
+    const individualBar = $('#individualBar');
+    const conjuntoBar = $('#conjuntoBar');
+    if (individualBar) individualBar.style.width = (individual / tsum * 100).toFixed(2) + '%';
+    if (conjuntoBar) conjuntoBar.style.width = (conjunto / tsum * 100).toFixed(2) + '%';
+    setText('individualCount', fmt(individual) + ' · ' + pct(individual, total));
+    setText('conjuntoCount', fmt(conjunto) + ' · ' + pct(conjunto, total));
+  }
+
+  function renderSports(rows, total) {
+    const data = rows
+      .map(row => ({ name: row.deporte, count: Number(row.count) || 0 }))
+      .sort((a, b) => b.count - a.count);
+
+    makeChart('chartDeportes', {
+      type: 'bar',
+      data: {
+        labels: data.map(row => row.name),
+        datasets: [{
+          data: data.map(row => row.count),
+          backgroundColor: data.map((row, index) => hexA(PALETTE[index % PALETTE.length], .85)),
+          hoverBackgroundColor: data.map((row, index) => PALETTE[index % PALETTE.length]),
+          borderRadius: 5,
+          borderSkipped: false,
+          maxBarThickness: 17
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, TOOLTIP, {
+            callbacks: {
+              label: context => ' ' + fmt(context.raw) + ' · ' + pct(context.raw, total) + ' del total'
+            }
+          })
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: 'rgba(15,23,42,.06)' },
+            border: { display: false },
+            ticks: { color: '#667085', maxTicksLimit: 5, callback: value => compact.format(value) }
+          },
+          y: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#344054', font: { size: 10.5, weight: '600' }, autoSkip: false }
+          }
+        }
+      }
+    });
+  }
+
+  function renderSubregions(rows, total) {
+    const data = rows
+      .map(row => ({ name: row.subregion, count: Number(row.count) || 0 }))
+      .sort((a, b) => b.count - a.count);
+
+    makeChart('chartSubregiones', {
+      type: 'bar',
+      data: {
+        labels: data.map(row => row.name),
+        datasets: [{
+          data: data.map(row => row.count),
+          backgroundColor: data.map((row, index) => hexA(index === 0 ? '#0891b2' : '#14b8a6', index === 0 ? .9 : .55)),
+          hoverBackgroundColor: '#06b6d4',
+          borderRadius: 5,
+          borderSkipped: false,
+          maxBarThickness: 17
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, TOOLTIP, {
+            callbacks: {
+              label: context => ' ' + fmt(context.raw) + ' · ' + pct(context.raw, total) + ' del total'
+            }
+          })
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: 'rgba(15,23,42,.06)' },
+            border: { display: false },
+            ticks: { color: '#667085', maxTicksLimit: 5, callback: value => compact.format(value) }
+          },
+          y: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#344054', font: { size: 10.5, weight: '600' }, autoSkip: false }
+          }
+        }
+      }
+    });
+  }
+
+  function ageRank(label) {
+    if (/no\s*registra/i.test(label)) return 999;
+    const match = String(label).match(/\d+/);
+    return match ? Number(match[0]) : 998;
+  }
+
+  function renderAges(rows) {
+    const data = rows
+      .map(row => ({ age: row.rango_edad, count: Number(row.count) || 0 }))
+      .sort((a, b) => ageRank(a.age) - ageRank(b.age));
+
+    const canvas = document.getElementById('chartEdades');
+    if (!canvas) return;
+    const gradient = canvas.getContext('2d').createLinearGradient(0, 0, 430, 0);
+    gradient.addColorStop(0, 'rgba(109,94,252,.90)');
+    gradient.addColorStop(1, 'rgba(8,145,178,.55)');
+
+    makeChart('chartEdades', {
+      type: 'bar',
+      data: {
+        labels: data.map(row => String(row.age).replace(' a ', '–')),
+        datasets: [{
+          data: data.map(row => row.count),
+          backgroundColor: data.map(row => /no\s*registra/i.test(row.age) ? 'rgba(148,163,184,.45)' : gradient),
+          hoverBackgroundColor: '#6d5efc',
+          borderRadius: 5,
+          borderSkipped: false,
+          maxBarThickness: 14
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, TOOLTIP, {
+            callbacks: {
+              label: context => ' ' + fmt(context.raw) + ' participaciones'
+            }
+          })
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: 'rgba(15,23,42,.06)' },
+            border: { display: false },
+            ticks: { color: '#667085', maxTicksLimit: 4, callback: value => compact.format(value) }
+          },
+          y: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#344054', font: { size: 10.5, weight: '600' }, autoSkip: false }
+          }
+        }
+      }
+    });
+  }
+
+  function renderDifferential(values, total) {
+    const container = $('#diffList');
+    if (!container) return;
+    const data = DIFF
+      .map((meta, index) => {
+        const row = Array.isArray(values[index]) ? values[index][0] : values[index];
+        return {
+          label: meta.label,
+          color: meta.color,
+          count: Number(row && row.count) || 0
+        };
+      })
+      .sort((a, b) => b.count - a.count);
+    const max = Math.max.apply(null, data.map(row => row.count).concat([1]));
+
+    container.innerHTML = data.map(row => {
+      const width = (row.count / max) * 100;
+      return '<div class="diff-row">' +
+        '<div class="diff-top">' +
+          '<span class="diff-name"><i style="background:' + row.color + '"></i>' + escapeHtml(row.label) + '</span>' +
+          '<span class="diff-value">' + fmt(row.count) + '<em>' + pct(row.count, total) + '</em></span>' +
+        '</div>' +
+        '<div class="diff-track"><div class="diff-fill" style="width:' + width.toFixed(1) + '%;background:linear-gradient(90deg,' + row.color + ',' + row.color + '88)"></div></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderMunicipalities(rows, total) {
+    const merged = new Map();
+    rows.forEach(row => {
+      const name = row.municipio;
+      if (!name) return;
+      const count = Number(row.count) || 0;
+      if (merged.has(name)) {
+        merged.get(name).count += count;
+      } else {
+        merged.set(name, { name: name, subregion: row.subregion, count: count });
+      }
+    });
+
+    const data = Array.from(merged.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+    const max = data.length ? data[0].count : 1;
+    const body = $('#municipiosBody');
+    if (!body) return;
+
+    if (!data.length) {
+      body.innerHTML = '<tr><td colspan="5" style="color:var(--muted-2)">Sin datos para los filtros seleccionados.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = data.map((row, index) => {
+      const rankClass = index < 3 ? ' rank-' + (index + 1) : '';
+      const share = (row.count / max) * 100;
+      return '<tr>' +
+        '<td><span class="rank' + rankClass + '">' + (index + 1) + '</span></td>' +
+        '<td><span class="mun-name">' + escapeHtml(row.name) + '</span></td>' +
+        '<td class="hide-sm"><span class="subregion-pill">' + escapeHtml(row.subregion || '—') + '</span></td>' +
+        '<td class="num">' + fmt(row.count) + '</td>' +
+        '<td class="share-cell hide-sm"><span class="share"><span style="width:' + share.toFixed(1) + '%"></span></span><em>' + pct(row.count, total) + '</em></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function render(data) {
+    const total = Number(data.kpi.count) || 0;
+    renderHero(data.overall);
+    renderKpis(data, total);
+    renderEvolution(data.years);
+    renderGender(data.genero, data.tipo, total);
+    renderSports(data.deportes, total);
+    renderSubregions(data.subregiones, total);
+    renderAges(data.edades);
+    renderDifferential(data.diffs, total);
+    renderMunicipalities(data.municipios, total);
+    updateDownload();
+
+    const emptyNote = $('#emptyNote');
+    if (emptyNote) emptyNote.hidden = total > 0;
+    setText('lastUpdate', new Date().toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }));
+  }
+
+  async function load() {
+    const token = ++reqToken;
+    document.body.classList.add('is-loading');
+    hideError();
+
+    try {
+      if (!window.Chart) {
+        throw new Error('No se pudo cargar la librería de gráficos Chart.js.');
+      }
+
+      const requests = [
+        getJSON(apiUrl('count(*),count(distinct id_deportista),count(distinct municipio),count(distinct deporte)')),
+        getJSON(apiUrl('genero,count(*)', { group: 'genero' })),
+        getJSON(apiUrl('etapa,count(*)', { group: 'etapa' })),
+        getJSON(apiUrl('tipo_deporte,count(*)', { group: 'tipo_deporte' })),
+        getJSON(apiUrl('a_o,count(*)', { group: 'a_o', order: 'a_o', ignoreYear: true })),
+        getJSON(apiUrl('deporte,count(*)', { group: 'deporte', order: 'count(*) DESC', limit: 12 })),
+        getJSON(apiUrl('subregion,count(*)', { group: 'subregion', order: 'count(*) DESC' })),
+        getJSON(apiUrl('rango_edad,count(*)', { group: 'rango_edad' })),
+        getJSON(apiUrl('municipio,subregion,count(*)', { group: 'municipio,subregion', order: 'count(*) DESC', limit: 120 })),
+        getJSON(apiUrl('count(*),count(distinct municipio),count(distinct deporte)', { noFilters: true }))
+      ];
+
+      DIFF.forEach(meta => {
+        requests.push(getJSON(apiUrl('count(*)', { flag: meta.flag })));
+      });
+
+      const results = await Promise.all(requests);
+      if (token !== reqToken) return;
+
+      render({
+        kpi: results[0][0] || {},
+        genero: results[1],
+        etapa: results[2],
+        tipo: results[3],
+        years: results[4],
+        deportes: results[5],
+        subregiones: results[6],
+        edades: results[7],
+        municipios: results[8],
+        overall: results[9][0] || {},
+        diffs: results.slice(10)
+      });
+    } catch (error) {
+      if (token !== reqToken) return;
+      console.error(error);
+      showError(error);
+    } finally {
+      if (token === reqToken) document.body.classList.remove('is-loading');
+    }
+  }
+
+  initFilters();
+  load();
+})();
+</script>
+</body>
+</html>
